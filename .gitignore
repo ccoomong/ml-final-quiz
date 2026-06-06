@@ -1,0 +1,8 @@
+# 원본 강의 자료 및 추출 텍스트 — 공개/판매 저장소에 올리지 않음 (저작권 보호)
+references/
+
+# OS / 에디터 / 기타
+.DS_Store
+Thumbs.db
+node_modules/
+*.log

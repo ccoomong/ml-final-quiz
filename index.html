@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>머신러닝 주차별 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#EAEFFA; --muted:#9AA6BF; --card:rgba(255,255,255,.045);
+  --bd:rgba(255,255,255,.10); --bd2:rgba(255,255,255,.16);
+  --gold:#FBBF24; --gold2:#F59E0B;
+  --ok:#34D399; --okbg:rgba(52,211,153,.15); --okbd:rgba(52,211,153,.6);
+  --no:#FB7185; --nobg:rgba(251,113,133,.14); --nobd:rgba(251,113,133,.6);
+  --ac:#FBBF24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color:var(--ink); min-height:100vh; padding:26px 16px 60px;
+  background:
+    radial-gradient(900px 600px at 12% -8%, rgba(124,92,255,.16), transparent 60%),
+    radial-gradient(800px 600px at 100% 0%, rgba(34,211,238,.12), transparent 55%),
+    radial-gradient(700px 700px at 80% 110%, rgba(251,191,36,.10), transparent 60%),
+    linear-gradient(180deg,#0A0F1F 0%, #0C1226 55%, #0A0F1F 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+}
+.display{font-family:'Do Hyeon','Noto Sans KR',sans-serif;font-weight:400;}
+.app{max-width:680px;margin:0 auto;}
+code{font-family:'D2Coding','Consolas',monospace;background:rgba(255,255,255,.10);
+  color:#FCD34D;padding:1px 7px;border-radius:6px;font-size:.92em;border:1px solid rgba(255,255,255,.08);}
+
+/* ---------- HOME ---------- */
+.hero{text-align:center;margin:14px 0 26px;}
+.kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;
+  color:var(--gold);background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);
+  padding:6px 15px;border-radius:30px;margin-bottom:16px;}
+.hero h1{font-family:'Do Hyeon',sans-serif;font-size:46px;line-height:1.1;
+  background:linear-gradient(100deg,#FDE68A,#FBBF24 45%,#F59E0B);
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px;
+  filter:drop-shadow(0 4px 18px rgba(251,191,36,.18));}
+.hero p{color:var(--muted);font-size:14.5px;max-width:460px;margin:0 auto;}
+.weekgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.wk{position:relative;text-align:left;cursor:pointer;color:var(--ink);
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--bd);border-radius:20px;padding:20px 18px 16px;overflow:hidden;
+  transition:transform .18s ease, box-shadow .25s ease, border-color .25s ease;}
+.wk::before{content:'';position:absolute;inset:0;border-radius:20px;padding:1px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 55%,transparent),transparent 60%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:opacity .25s;}
+.wk:hover{transform:translateY(-5px);border-color:transparent;
+  box-shadow:0 16px 40px -16px color-mix(in srgb,var(--ac) 70%,transparent), 0 4px 14px rgba(0,0,0,.4);}
+.wk:hover::before{opacity:1;}
+.wk .glow{position:absolute;top:-40px;right:-40px;width:130px;height:130px;border-radius:50%;
+  background:var(--ac);filter:blur(46px);opacity:.20;}
+.wk .num{font-family:'Do Hyeon',sans-serif;font-size:34px;line-height:1;color:var(--ac);
+  margin-bottom:9px;}
+.wk .num span{font-size:14px;color:var(--muted);margin-left:3px;}
+.wk .nm{font-weight:700;font-size:15px;margin-bottom:14px;min-height:42px;}
+.wk .wkfoot{display:flex;align-items:center;justify-content:space-between;}
+.wk .cnt{font-size:11.5px;font-weight:700;color:var(--ink);
+  background:rgba(255,255,255,.08);padding:4px 10px;border-radius:20px;border:1px solid var(--bd);}
+.wk .go{font-size:13px;font-weight:700;color:var(--ac);}
+/* 전범위 랜덤 타일 */
+.wk.all{grid-column:1 / -1;--ac:#FBBF24;
+  background:linear-gradient(120deg,rgba(251,191,36,.10),rgba(124,92,255,.10) 55%,rgba(34,211,238,.10));}
+.wk.all .num{font-size:26px;display:flex;align-items:center;gap:8px;}
+.wk.all .nm{min-height:0;color:var(--muted);font-weight:500;}
+.tiphint{text-align:center;color:var(--muted);font-size:12.5px;margin-top:24px;opacity:.85;}
+.resetbtn{display:inline-block;margin-top:12px;cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.05);border:1px solid var(--bd);color:var(--muted);
+  font-size:12px;font-weight:600;padding:7px 14px;border-radius:20px;transition:.18s;}
+.resetbtn:hover{color:var(--ink);border-color:var(--bd2);}
+.homefoot{text-align:center;margin-top:10px;}
+
+/* ---------- CARD ---------- */
+.card{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid var(--bd);border-radius:24px;padding:24px 22px;
+  box-shadow:0 24px 60px -28px rgba(0,0,0,.7);}
+/* QUIZ */
+.track{height:7px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:18px;}
+.fill{height:100%;width:0;border-radius:10px;
+  background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 60%,#fff));
+  transition:width .45s cubic-bezier(.4,0,.2,1);}
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.back{cursor:pointer;background:rgba(255,255,255,.06);border:1px solid var(--bd);
+  color:var(--muted);font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:20px;
+  font-family:inherit;transition:.18s;}
+.back:hover{color:var(--ink);border-color:var(--bd2);}
+.scorepill{font-size:12.5px;font-weight:700;color:var(--gold);
+  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.28);padding:7px 13px;border-radius:20px;}
+.weeklabel{font-size:12.5px;font-weight:700;color:var(--ac);margin-top:8px;}
+.qmeta{font-size:12px;color:var(--muted);margin:2px 0 14px;}
+#qcard.fade{animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.qtext{font-size:19px;font-weight:700;line-height:1.5;margin-bottom:20px;
+  word-break:keep-all;}
+.opts{display:flex;flex-direction:column;gap:11px;}
+.opt{display:flex;align-items:center;gap:13px;text-align:left;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1.5px solid var(--bd);color:var(--ink);
+  border-radius:15px;padding:14px 15px;font-family:inherit;font-size:14.5px;line-height:1.45;
+  transition:transform .14s ease, border-color .18s, background .18s;}
+.opt:hover:not(.locked){transform:translateY(-2px);border-color:var(--ac);
+  background:rgba(255,255,255,.07);}
+.opt .key{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  font-family:'Do Hyeon',sans-serif;font-size:14px;background:rgba(255,255,255,.08);
+  border:1px solid var(--bd);color:var(--muted);transition:.18s;}
+.opt .txt{flex:1;}
+.opt.locked{cursor:default;}
+.opt.correct{background:var(--okbg);border-color:var(--okbd);}
+.opt.correct .key{background:var(--ok);color:#04261A;border-color:transparent;}
+.opt.correct .key::after{content:'✓';}
+.opt.correct .keytxt{display:none;}
+.opt.wrong{background:var(--nobg);border-color:var(--nobd);}
+.opt.wrong .key{background:var(--no);color:#3A0510;border-color:transparent;}
+.opt.wrong .key::after{content:'✕';}
+.opt.correct .key, .opt.wrong .key{font-size:15px;}
+.opt.correct .key span, .opt.wrong .key span{display:none;}
+.exp{display:none;margin-top:16px;border-radius:14px;padding:14px 16px;
+  background:rgba(255,255,255,.045);border:1px solid var(--bd);
+  border-left:4px solid var(--ac);opacity:0;transform:translateY(6px);
+  transition:opacity .3s, transform .3s;}
+.exp.show{opacity:1;transform:none;}
+.exp .exlabel{font-weight:800;font-size:13.5px;margin-bottom:5px;}
+.exp .extxt{font-size:13.5px;color:#D5DCEC;line-height:1.55;}
+.next{display:none;width:100%;margin-top:16px;cursor:pointer;font-family:'Do Hyeon',sans-serif;
+  font-size:16px;color:#1A1205;border:none;border-radius:15px;padding:15px;
+  background:linear-gradient(100deg,var(--gold),var(--gold2));
+  box-shadow:0 10px 26px -10px rgba(251,191,36,.6);transition:transform .15s, box-shadow .25s;}
+.next:hover{transform:translateY(-2px);box-shadow:0 14px 32px -10px rgba(251,191,36,.75);}
+
+/* RESULT */
+.rcard{text-align:center;}
+.ring{width:170px;height:170px;border-radius:50%;margin:6px auto 18px;display:grid;place-items:center;
+  background:conic-gradient(var(--ac) 0deg, rgba(255,255,255,.08) 0);
+  transition:background 1s ease;}
+.ringin{width:134px;height:134px;border-radius:50%;background:#0C1226;display:grid;place-items:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);}
+.ringin span{font-family:'Do Hyeon',sans-serif;font-size:42px;color:var(--ink);}
+.rfrac{font-size:15px;font-weight:700;color:var(--ac);margin-bottom:6px;}
+.rmsg{font-size:14px;color:var(--muted);margin-bottom:22px;}
+.ractions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.btn{cursor:pointer;font-family:inherit;font-weight:700;font-size:13.5px;padding:12px 18px;
+  border-radius:13px;transition:transform .15s,border-color .2s,background .2s;border:1px solid var(--bd);}
+.btn:hover{transform:translateY(-2px);}
+.btn.primary{color:#1A1205;border:none;background:linear-gradient(100deg,var(--gold),var(--gold2));}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);}
+.btn.ghost:hover{border-color:var(--bd2);}
+.footnote{text-align:center;color:var(--muted);font-size:11.5px;margin-top:26px;opacity:.7;}
+.loaderr{text-align:center;color:var(--muted);font-size:14px;line-height:1.7;
+  background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:18px;padding:26px 20px;}
+.loaderr code{font-size:13px;}
+@media(max-width:520px){
+  .hero h1{font-size:38px;} .qtext{font-size:17px;} .card{padding:20px 16px;}
+  .weekgrid{grid-template-columns:1fr 1fr;gap:11px;}
+  .wk .nm{min-height:38px;font-size:14px;}
+}
+</style></head>
+<body>
+<div class="app">
+
+  <section id="home">
+    <div class="hero">
+      <div class="kicker">머신러닝의 이해 · 객관식 퀴즈</div>
+      <h1>주차별 퀴즈</h1>
+      <p>주차를 고르면 매 회차 <b>안 풀어본 문제부터</b> 20문항을 새로 출제해요. 전범위 랜덤 모드도 있어요.</p>
+    </div>
+    <div id="weekgrid" class="weekgrid"></div>
+    <div class="tiphint">키보드 1~4로 답을 고르고, Enter로 다음 문제로 넘어갈 수 있어요.</div>
+    <div class="homefoot"><button class="resetbtn" onclick="resetHistory()">출제 기록 초기화</button></div>
+  </section>
+
+  <section id="quiz" style="display:none">
+    <div class="card">
+      <div class="track"><div id="bar" class="fill"></div></div>
+      <div class="qhead">
+        <button class="back" onclick="goHome()">← 주차 선택</button>
+        <span id="score" class="scorepill">맞은 개수 0</span>
+      </div>
+      <div id="weeklabel" class="weeklabel"></div>
+      <div id="qmeta" class="qmeta"></div>
+      <div id="qcard">
+        <div id="qtext" class="qtext"></div>
+        <div id="opts" class="opts"></div>
+        <div id="exp" class="exp"></div>
+        <button id="next" class="next" onclick="next()">다음 문제 →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" style="display:none">
+    <div class="card rcard">
+      <div id="rring" class="ring"><div class="ringin"><span id="rpct">0%</span></div></div>
+      <div id="rfrac" class="rfrac"></div>
+      <div id="rmsg" class="rmsg"></div>
+      <div class="ractions">
+        <button class="btn primary" onclick="retryAll()">새 문제로 다시 ↻</button>
+        <button id="retryWrong" class="btn ghost" onclick="retryWrong()">틀린 문제 다시</button>
+        <button class="btn ghost" onclick="goHome()">다른 주차 풀기</button>
+      </div>
+    </div>
+    <div class="footnote">머신러닝의 이해 · 9~14주차 객관식 대비</div>
+  </section>
+
+</div>
+<script>
+const QURL='data/questions.json';
+const N_DEFAULT=20;          // 한 회차 문항 수
+const LS_PREFIX='mlq_seen_'; // 출제 기록 저장 키
+let DATA=[];                 // 주차 배열
+let ALLQ=[];                 // 전체 문제 uid 목록
+let st={mode:null, week:null, qs:[], idx:0, score:0, wrong:[], answered:false};
+const $=s=>document.querySelector(s);
+const KEYS=['A','B','C','D'];
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>');}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function show(id){['home','quiz','result'].forEach(s=>$('#'+s).style.display=(s===id?'block':'none'));window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ---------- 출제 기록 (localStorage) ---------- */
+function loadSeen(key){try{return JSON.parse(localStorage.getItem(LS_PREFIX+key))||[];}catch(e){return [];}}
+function saveSeen(key,arr){try{localStorage.setItem(LS_PREFIX+key,JSON.stringify(arr));}catch(e){}}
+
+/* pool(uid 배열)에서 '안 본 문제 우선'으로 N개 선택, 다 풀면 리셋 후 재셔플 */
+function pickRotation(key, pool, N){
+  N=Math.min(N, pool.length);
+  let seen=loadSeen(key).filter(u=>pool.includes(u));
+  const unseen=shuffle(pool.filter(u=>!seen.includes(u)));
+  let picked;
+  if(unseen.length>=N){
+    picked=unseen.slice(0,N);
+    seen=seen.concat(picked);
+  }else{
+    picked=unseen.slice();                                  // 남은 안 본 문제 먼저
+    const rest=shuffle(pool.filter(u=>picked.indexOf(u)<0));
+    picked=picked.concat(rest.slice(0, N-picked.length));   // 부족분은 다시 섞어 채움
+    seen=picked.slice();                                    // 기록 리셋
+  }
+  saveSeen(key, seen);
+  return picked;
+}
+
+/* uid -> 원본 문제/주차 */
+function resolve(uid){const i=uid.lastIndexOf(':');const wid=uid.slice(0,i);const qi=+uid.slice(i+1);const w=DATA.find(x=>x.id===wid);return {q:w.q[qi], w:w};}
+function buildSession(uids){
+  return uids.map(uid=>{
+    const {q,w}=resolve(uid);
+    const opts=q.o.map((t,i)=>({t:t,c:i===q.a})); shuffle(opts);
+    return {q:q.q, e:q.e, opts:opts, _uid:uid, _week:w};
+  });
+}
+
+/* ---------- 홈 ---------- */
+function renderHome(){
+  const g=$('#weekgrid'); g.innerHTML='';
+  DATA.forEach(w=>{
+    const b=document.createElement('button'); b.className='wk'; b.style.setProperty('--ac',w.accent);
+    b.innerHTML='<div class="glow"></div>'+
+      '<div class="num">'+esc(w.name.replace('주차',''))+'<span>주차</span></div>'+
+      '<div class="nm">'+esc(w.topic)+'</div>'+
+      '<div class="wkfoot"><span class="cnt">'+w.q.length+'문항</span><span class="go">시작 →</span></div>';
+    b.onclick=()=>startWeek(w.id);
+    g.appendChild(b);
+  });
+  // 전범위 랜덤 타일
+  const a=document.createElement('button'); a.className='wk all';
+  a.innerHTML='<div class="glow"></div>'+
+    '<div class="num">전범위 랜덤</div>'+
+    '<div class="nm">9~14주차 전체에서 안 본 문제 우선으로 20문항</div>'+
+    '<div class="wkfoot"><span class="cnt">총 '+ALLQ.length+'문항 풀</span><span class="go">시작 →</span></div>';
+  a.onclick=startAll;
+  g.appendChild(a);
+}
+
+/* ---------- 세션 시작 ---------- */
+function startWeek(id){
+  const w=DATA.find(x=>x.id===id);
+  st.mode={type:'week', id:id}; st.week=w;
+  document.documentElement.style.setProperty('--ac', w.accent);
+  const pool=w.q.map((_,i)=>id+':'+i);
+  st.qs=buildSession(pickRotation('w_'+id, pool, N_DEFAULT));
+  st.idx=0; st.score=0; st.wrong=[];
+  show('quiz'); renderQ();
+}
+function startAll(){
+  st.mode={type:'all'}; st.week=null;
+  document.documentElement.style.setProperty('--ac', '#FBBF24');
+  st.qs=buildSession(pickRotation('all', ALLQ.map(x=>x.uid), N_DEFAULT));
+  st.idx=0; st.score=0; st.wrong=[];
+  show('quiz'); renderQ();
+}
+
+/* ---------- 문제 렌더 ---------- */
+function renderQ(){
+  st.answered=false;
+  const q=st.qs[st.idx];
+  if(st.mode.type==='all'){
+    document.documentElement.style.setProperty('--ac', q._week.accent);
+    $('#weeklabel').textContent='전범위 랜덤';
+    $('#qmeta').textContent='문항 '+(st.idx+1)+' / '+st.qs.length+' · '+q._week.name;
+  }else{
+    $('#weeklabel').textContent=st.week.name+' · '+st.week.topic;
+    $('#qmeta').textContent='문항 '+(st.idx+1)+' / '+st.qs.length;
+  }
+  $('#score').textContent='맞은 개수 '+st.score;
+  $('#bar').style.width=(st.idx/st.qs.length*100)+'%';
+  $('#qtext').innerHTML=fmt(q.q);
+  const ol=$('#opts'); ol.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='opt';
+    b.innerHTML='<span class="key"><span>'+KEYS[i]+'</span></span><span class="txt">'+fmt(o.t)+'</span>';
+    b.onclick=()=>choose(i); ol.appendChild(b);
+  });
+  const ex=$('#exp'); ex.style.display='none'; ex.classList.remove('show');
+  const nx=$('#next'); nx.style.display='none';
+  nx.textContent=(st.idx===st.qs.length-1)?'결과 보기 →':'다음 문제 →';
+  const c=$('#qcard'); c.classList.remove('fade'); void c.offsetWidth; c.classList.add('fade');
+}
+function choose(i){
+  if(st.answered)return; st.answered=true;
+  const q=st.qs[st.idx]; const btns=[...$('#opts').children];
+  btns.forEach((b,j)=>{b.classList.add('locked'); if(q.opts[j].c)b.classList.add('correct');});
+  const ok=q.opts[i].c;
+  if(ok)st.score++; else {btns[i].classList.add('wrong'); st.wrong.push(q._uid);}
+  $('#score').textContent='맞은 개수 '+st.score;
+  const ex=$('#exp');
+  ex.innerHTML='<div class="exlabel" style="color:'+(ok?'var(--ok)':'var(--no)')+'">'+(ok?'✅ 정답!':'❌ 오답')+'</div><div class="extxt">'+fmt(q.e)+'</div>';
+  ex.style.display='block'; requestAnimationFrame(()=>ex.classList.add('show'));
+  $('#next').style.display='block';
+}
+function next(){ if(!st.answered)return; if(st.idx<st.qs.length-1){st.idx++;renderQ();} else renderResult(); }
+function renderResult(){
+  $('#bar').style.width='100%';
+  const total=st.qs.length, sc=st.score, pct=Math.round(sc/total*100);
+  $('#rpct').textContent=pct+'%';
+  $('#rfrac').textContent=total+'문항 중 '+sc+'개 정답';
+  let msg;
+  if(pct===100)msg='완벽해요! 이 회차는 정복했어요.';
+  else if(pct>=80)msg='훌륭해요! 조금만 더 다듬으면 만점.';
+  else if(pct>=60)msg='좋아요! 틀린 문제만 다시 보면 확 올라가요.';
+  else msg='지금부터가 진짜! 틀린 문제 위주로 반복해봐요.';
+  $('#rmsg').textContent=msg;
+  $('#rring').style.background='conic-gradient(var(--ac) '+(pct*3.6)+'deg, rgba(255,255,255,.08) 0)';
+  const wb=$('#retryWrong');
+  if(st.wrong.length>0){wb.style.display='inline-flex';wb.textContent='틀린 '+st.wrong.length+'문제 다시';}
+  else wb.style.display='none';
+  show('result');
+}
+function retryAll(){ if(st.mode.type==='all') startAll(); else startWeek(st.mode.id); }
+function retryWrong(){
+  const uids=st.wrong.slice();
+  st.qs=buildSession(uids); st.idx=0; st.score=0; st.wrong=[];
+  show('quiz'); renderQ();
+}
+function goHome(){ renderHome(); show('home'); }
+function resetHistory(){
+  Object.keys(localStorage).filter(k=>k.indexOf(LS_PREFIX)===0).forEach(k=>localStorage.removeItem(k));
+  alert('출제 기록을 초기화했어요. 다음 회차부터 처음부터 다시 출제됩니다.');
+}
+document.addEventListener('keydown',e=>{
+  if($('#quiz').style.display!=='none'){
+    if(!st.answered && ['1','2','3','4'].includes(e.key)){const b=$('#opts').children[+e.key-1]; if(b)b.click();}
+    else if(st.answered && (e.key==='Enter'||e.key===' ')){e.preventDefault();next();}
+  }
+});
+
+/* ---------- 데이터 로드 ---------- */
+async function init(){
+  try{
+    const res=await fetch(QURL,{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    DATA=await res.json();
+  }catch(e){
+    $('#weekgrid').classList.remove('weekgrid');
+    $('#weekgrid').innerHTML='<div class="loaderr">문제 데이터를 불러오지 못했어요.<br>'+
+      '파일을 더블클릭하지 말고 <b>로컬 서버</b>로 열어 주세요.<br><br>'+
+      '프로젝트 폴더에서: <code>python -m http.server 8000</code><br>'+
+      '브라우저: <code>http://localhost:8000/</code><br><br>'+
+      '<span style="opacity:.7">('+esc(e.message)+')</span></div>';
+    return;
+  }
+  ALLQ=[];
+  DATA.forEach(w=>w.q.forEach((q,i)=>ALLQ.push({uid:w.id+':'+i})));
+  renderHome(); show('home');
+}
+init();
+</script>
+</body></html>
